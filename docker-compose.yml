@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  teams-sync:
+    build: .
+    container_name: teams-sync-service
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8080/health', timeout=10)"]
+      interval: 5m
+      timeout: 30s
+      retries: 3
+      start_period: 1m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
